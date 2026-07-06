@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: dim_balancing_authority
+    description: One row per balancing authority observed in any source feed.
+    columns:
+      - name: balancing_authority_code
+        tests: [not_null, unique]
+
+  - name: dim_fuel_type
+    description: Fuel type lookup with a renewable flag.
+    columns:
+      - name: fuel_type_code
+        tests: [not_null, unique]
+
+  - name: dim_date
+    description: Calendar date dimension over the observed data range.
+    columns:
+      - name: calendar_date
+        tests: [not_null, unique]
+
+  - name: fact_grid_hourly
+    description: >
+      Grain: one row per balancing authority per hour. Combines demand,
+      generation by fuel type, and net interchange into a single fact table.
+    columns:
+      - name: balancing_authority_code
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_balancing_authority')
+              field: balancing_authority_code
+      - name: period_ts
+        tests: [not_null]
+
+  - name: mart_regional_reserve_margin
+    description: Daily generation reserve margin per balancing authority.
+    columns:
+      - name: balancing_authority_code
+        tests: [not_null]
+      - name: reserve_margin_pct
+        tests:
+          - not_null
+
+  - name: mart_renewable_penetration
+    description: Daily renewable generation share per balancing authority.
+    columns:
+      - name: balancing_authority_code
+        tests: [not_null]

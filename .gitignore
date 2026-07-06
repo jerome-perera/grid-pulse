@@ -1,0 +1,24 @@
+# secrets
+.env
+*.token
+profiles.yml
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+
+# dbt
+dbt/grid_pulse/target/
+dbt/grid_pulse/dbt_packages/
+dbt/grid_pulse/logs/
+
+# os
+.DS_Store

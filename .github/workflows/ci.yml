@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lint tools
+        run: pip install ruff sqlfluff sqlfluff-templater-dbt
+      - name: Lint Python
+        run: ruff check ingestion/ spark_jobs/ dags/
+      - name: Lint dbt SQL
+        run: sqlfluff lint dbt/grid_pulse/models --dialect databricks
+        continue-on-error: true # tighten to a hard failure once the model set stabilizes
+
+  dbt_build:
+    runs-on: ubuntu-latest
+    needs: lint
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dbt
+        run: pip install dbt-databricks==1.8.3
+      - name: Copy profile
+        run: cp dbt/grid_pulse/profiles.yml.example dbt/grid_pulse/profiles.yml
+      - name: dbt deps
+        working-directory: dbt/grid_pulse
+        run: dbt deps || true
+      - name: dbt build (dev schema)
+        working-directory: dbt/grid_pulse
+        run: dbt build --profiles-dir . --target dev
