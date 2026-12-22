@@ -1,0 +1,6 @@
+apache-airflow-providers-databricks
+databricks-sdk
+pandas
+pyarrow
+requests
+python-dotenv
