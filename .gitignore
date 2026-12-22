@@ -21,3 +21,6 @@ dbt/grid_pulse/logs/
 
 # os
 .DS_Store
+
+# logs
+logs/
