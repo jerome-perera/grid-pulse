@@ -1,7 +1,6 @@
 # secrets
 .env
 *.token
-profiles.yml
 
 # python
 __pycache__/
