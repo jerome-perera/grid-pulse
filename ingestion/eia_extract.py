@@ -23,7 +23,7 @@ from databricks.sdk import WorkspaceClient
 load_dotenv()
 
 EIA_API_KEY = os.environ["EIA_API_KEY"]
-VOLUME_PATH = os.environ.get("BRONZE_VOLUME_PATH", "/Volumes/grid_pulse/bronze/eia930")
+VOLUME_ROOT = os.environ.get("BRONZE_PATH", "/Volumes/grid_pulse/bronze/eia930")
 BASE_URL = "https://api.eia.gov/v2/electricity/rto"
 PAGE_SIZE = 5000
 
@@ -54,7 +54,7 @@ def _client() -> WorkspaceClient:
 def _hour(s: str, end: bool = False) -> str:
     return s if "T" in s else f"{s}T{'23' if end else '00'}"
 
-def fetch_dataset(route: str, start: _hour(start), end: _hour(end, end=True)) -> pd.DataFrame:
+def fetch_dataset(route: str, start: str, end: str) -> pd.DataFrame:
     """Paginate through the EIA v2 API for a given date range and return all rows."""
     all_rows = []
     offset = 0
@@ -63,8 +63,8 @@ def fetch_dataset(route: str, start: _hour(start), end: _hour(end, end=True)) ->
             "api_key": EIA_API_KEY,
             "frequency": "hourly",
             "data[0]": "value",
-            "start": start,
-            "end": end,
+            "start": _hour(start),
+            "end": _hour(end, end=True),
             "offset": offset,
             "length": PAGE_SIZE,
             "sort[0][column]": "period",
