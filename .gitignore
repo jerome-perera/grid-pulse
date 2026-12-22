@@ -24,3 +24,4 @@ dbt/grid_pulse/logs/
 
 # logs
 logs/
+.user.yml
