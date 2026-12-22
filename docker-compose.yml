@@ -18,7 +18,7 @@ x-airflow-common: &airflow-common
   volumes:
     - ./dags:/opt/airflow/dags
     - ./ingestion:/opt/airflow/ingestion
-    - /.dbt:/opt/airflow/.dbt
+    - ./dbt:/opt/airflow/.dbt
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
   user: "${AIRFLOW_UID:-50000}:0"  
