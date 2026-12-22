@@ -9,11 +9,10 @@ Grid Pulse daily pipeline:
 Each step only proceeds if the previous one succeeds, so a failed dbt test
 blocks the gold layer from being marked "refreshed" for that day.
 """
-from multiprocessing import context
 import os
 from datetime import datetime, timedelta
 
-from airflow import DAG
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.databricks.operators.databricks import DatabricksRunNowOperator
