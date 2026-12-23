@@ -15,12 +15,11 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install lint tools
-        run: pip install ruff sqlfluff sqlfluff-templater-dbt
+        run: pip install ruff==<your ruff version> sqlfluff==<your sqlfluff version>
       - name: Lint Python
         run: ruff check ingestion/ spark_jobs/ dags/
       - name: Lint dbt SQL
         run: sqlfluff lint dbt/grid_pulse/models --dialect databricks
-        continue-on-error: true # tighten to a hard failure once the model set stabilizes
 
   dbt_build:
     runs-on: ubuntu-latest
