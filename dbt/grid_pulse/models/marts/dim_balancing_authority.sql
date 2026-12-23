@@ -1,14 +1,14 @@
 -- One row per balancing authority observed across any of the three feeds.
 with codes as (
     select distinct balancing_authority_code from {{ ref('stg_region_hourly') }}
-    union
+    union distinct
     select distinct balancing_authority_code from {{ ref('stg_fuel_type_hourly') }}
-    union
+    union distinct
     select distinct from_balancing_authority_code as balancing_authority_code
-        from {{ ref('stg_interchange_hourly') }}
-    union
+    from {{ ref('stg_interchange_hourly') }}
+    union distinct
     select distinct to_balancing_authority_code as balancing_authority_code
-        from {{ ref('stg_interchange_hourly') }}
+    from {{ ref('stg_interchange_hourly') }}
 )
 
 select

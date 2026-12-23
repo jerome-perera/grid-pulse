@@ -1,0 +1,6 @@
+[sqlfluff]
+dialect = databricks
+templater = jinja
+max_line_length = 100
+# Column order and keyword-named columns are style preferences, not correctness issues.
+exclude_rules = ST06, RF04
