@@ -10,8 +10,10 @@ Run as a Databricks Job (Python task), triggered by the Airflow DAG via
 DatabricksRunNowOperator.
 """
 import sys
+
 from delta.tables import DeltaTable
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 BRONZE_PATH = sys.argv[1] if len(sys.argv) > 1 else "/Volumes/grid_pulse/bronze/eia930"
 CATALOG_SCHEMA = "grid_pulse.silver"

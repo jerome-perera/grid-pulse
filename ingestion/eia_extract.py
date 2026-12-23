@@ -12,13 +12,14 @@ Usage:
   python eia_extract.py                       # defaults to yesterday (daily incremental)
 """
 import argparse
-import os, io
+import io
+import os
 from datetime import date, timedelta
 
 import pandas as pd
 import requests
-from dotenv import load_dotenv
 from databricks.sdk import WorkspaceClient
+from dotenv import load_dotenv
 
 load_dotenv()
 

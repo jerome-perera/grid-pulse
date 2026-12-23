@@ -12,10 +12,10 @@ blocks the gold layer from being marked "refreshed" for that day.
 import os
 from datetime import datetime, timedelta
 
-from airflow.sdk import DAG
+from airflow.providers.databricks.operators.databricks import DatabricksRunNowOperator
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import PythonOperator
-from airflow.providers.databricks.operators.databricks import DatabricksRunNowOperator
+from airflow.sdk import DAG
 
 DBT_TARGET = os.environ.get("DBT_TARGET", "dev")    # dev for testing, switch to prod after first clean run
 
