@@ -35,9 +35,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dbt
-        run: pip install dbt-databricks==1.8.3
-      - name: Copy profile
-        run: cp dbt/grid_pulse/profiles.yml.example dbt/grid_pulse/profiles.yml
+        run: pip install dbt-databricks==1.13.2
       - name: dbt deps
         working-directory: dbt/grid_pulse
         run: dbt deps || true

@@ -1,8 +1,6 @@
 """
 Extracts EIA-930 hourly grid operations data from the EIA v2 API and lands
-it as bronze Parquet files, partitioned by year/month (same partitioning
-pattern used to cut a 71M-row production pipeline's runtime by 82% via
-partition pruning).
+it as bronze Parquet files, partitioned by year/month.
 
 Datasets pulled (all part of EIA-930):
   - region-data        -> hourly demand by balancing authority
@@ -14,17 +12,19 @@ Usage:
   python eia_extract.py                       # defaults to yesterday (daily incremental)
 """
 import argparse
+import io
 import os
 from datetime import date, timedelta
 
 import pandas as pd
 import requests
+from databricks.sdk import WorkspaceClient
 from dotenv import load_dotenv
 
 load_dotenv()
 
 EIA_API_KEY = os.environ["EIA_API_KEY"]
-BRONZE_PATH = os.environ.get("BRONZE_PATH", "./data/bronze")
+VOLUME_ROOT = os.environ.get("BRONZE_PATH", "/Volumes/grid_pulse/bronze/eia930")
 BASE_URL = "https://api.eia.gov/v2/electricity/rto"
 PAGE_SIZE = 5000
 
@@ -46,6 +46,14 @@ DATASETS = {
     },
 }
 
+def _client() -> WorkspaceClient:
+    return WorkspaceClient(
+        host=os.environ["DATABRICKS_HOST"],
+        token=os.environ["DATABRICKS_AIRFLOW_TOKEN"],
+    )
+
+def _hour(s: str, end: bool = False) -> str:
+    return s if "T" in s else f"{s}T{'23' if end else '00'}"
 
 def fetch_dataset(route: str, start: str, end: str) -> pd.DataFrame:
     """Paginate through the EIA v2 API for a given date range and return all rows."""
@@ -56,8 +64,8 @@ def fetch_dataset(route: str, start: str, end: str) -> pd.DataFrame:
             "api_key": EIA_API_KEY,
             "frequency": "hourly",
             "data[0]": "value",
-            "start": start,
-            "end": end,
+            "start": _hour(start),
+            "end": _hour(end, end=True),
             "offset": offset,
             "length": PAGE_SIZE,
             "sort[0][column]": "period",
@@ -76,33 +84,34 @@ def fetch_dataset(route: str, start: str, end: str) -> pd.DataFrame:
     return pd.DataFrame(all_rows)
 
 
-def write_bronze(df: pd.DataFrame, dataset_name: str) -> None:
+def write_bronze(df: pd.DataFrame, dataset_name: str, client: WorkspaceClient) -> None:
     """Write raw records to bronze, partitioned by year/month extracted from `period`."""
     if df.empty:
         print(f"[{dataset_name}] no rows returned for this window, skipping write")
         return
 
     df["period"] = pd.to_datetime(df["period"])
+    df["value"] = pd.to_numeric(df["value"], errors="coerce")
     df["year"] = df["period"].dt.year
     df["month"] = df["period"].dt.month
 
-    for (year, month), partition_df in df.groupby(["year", "month"]):
-        partition_dir = os.path.join(
-            BRONZE_PATH, dataset_name, f"year={year}", f"month={month:02d}"
+    for (year, month), part in df.groupby(["year", "month"]):
+        remote = (
+            f"{VOLUME_ROOT}/{dataset_name}/year={year}/month={month:02d}/"
+            f"part-{part['period'].min().date()}.parquet"
         )
-        os.makedirs(partition_dir, exist_ok=True)
-        out_path = os.path.join(
-            partition_dir, f"part-{partition_df['period'].min().date()}.parquet"
-        )
-        partition_df.drop(columns=["year", "month"]).to_parquet(out_path, index=False)
-        print(f"[{dataset_name}] wrote {len(partition_df)} rows -> {out_path}")
+        buf = io.BytesIO()
+        part.drop(columns=["year", "month"]).to_parquet(buf, index=False)
+        buf.seek(0)
+        client.files.upload(file_path=remote, contents=buf, overwrite=True)
+        print(f"[{dataset_name}] uploaded {len(part)} rows -> {remote}")
 
 
 def main(start: str, end: str) -> None:
+    client = _client()
     for name, cfg in DATASETS.items():
         print(f"Fetching {name} from {start} to {end}...")
-        df = fetch_dataset(cfg["route"], start, end)
-        write_bronze(df, name)
+        write_bronze(fetch_dataset(cfg["route"], start, end), name, client)
 
 
 if __name__ == "__main__":

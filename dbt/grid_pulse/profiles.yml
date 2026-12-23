@@ -1,0 +1,14 @@
+grid_pulse:
+  target: dev
+  outputs:
+    dev: &base
+      type: databricks
+      catalog: grid_pulse
+      schema: dev
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
+    prod:
+      <<: *base
+      schema: prod

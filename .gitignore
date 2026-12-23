@@ -1,7 +1,6 @@
 # secrets
 .env
 *.token
-profiles.yml
 
 # python
 __pycache__/
@@ -22,3 +21,7 @@ dbt/grid_pulse/logs/
 
 # os
 .DS_Store
+
+# logs
+logs/
+.user.yml

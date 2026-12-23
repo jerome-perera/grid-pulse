@@ -13,9 +13,9 @@ schedule, so the dataset keeps growing on its own after the initial backfill.
 ## Why this project exists
 
 Most data engineering portfolio projects process a Kaggle CSV once and stop.
-Grid Pulse is built to look like a real team's pipeline: incremental loads,
-automated data quality tests, CI on every pull request, and a documented,
-queryable gold layer — the same medallion pattern used in production data
+Grid Pulse is built to operate the same way as a corporate team's pipeline: incremental 
+loads, automated data quality tests, CI on every pull request, and a documented,
+queryable gold layer using the same medallion pattern used in production data
 platforms, applied here to a public dataset with a real operational story
 (grid reliability and regional power capacity).
 
@@ -45,8 +45,7 @@ EIA-930 API
 ```
 
 - **Bronze** — raw API responses landed as-is, partitioned by year/month
-  (same partitioning strategy used to cut a production pipeline's runtime
-  by 82% — see [docs/architecture.md](docs/architecture.md) for the writeup).
+  (see [docs/architecture.md](docs/architecture.md) for the writeup).
 - **Silver** — cleaned, typed, deduplicated hourly facts per balancing
   authority, with a custom check for missing hours (grid data should have
   no gaps — this is a domain-specific quality rule, not a generic null check).
@@ -89,8 +88,8 @@ grid-pulse/
 dbt tests enforce `not_null`, `unique`, and referential integrity on every
 gold model, plus a custom singular test
 (`tests/assert_no_hourly_gaps.sql`) that fails the build if any balancing
-authority is missing an hour of data — the kind of domain-specific check
-that matters more than generic null checks for time-series grid data.
+authority is missing an hour of data. This is the kind of domain-specific 
+check that matters more than generic null checks for time-series grid data.
 
 ## CI/CD
 
