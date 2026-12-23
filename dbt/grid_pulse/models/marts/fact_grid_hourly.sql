@@ -10,10 +10,12 @@ with demand as (
 
 generation as (
     select
-        balancing_authority_code,
-        period_ts,
-        sum(generation_mwh) as total_generation_mwh,
-        sum(case when ft.is_renewable then generation_mwh else 0 end) as renewable_generation_mwh
+        f.balancing_authority_code,
+        f.period_ts,
+        sum(f.generation_mwh) as total_generation_mwh,
+        sum(
+            case when ft.is_renewable then f.generation_mwh else 0 end
+        ) as renewable_generation_mwh
     from {{ ref('stg_fuel_type_hourly') }} as f
     left join {{ ref('dim_fuel_type') }} as ft
         on f.fuel_type_code = ft.fuel_type_code
