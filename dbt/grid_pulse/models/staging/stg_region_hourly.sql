@@ -5,10 +5,10 @@ with source as (
 )
 
 select
-    respondent          as balancing_authority_code,
-    period               as period_ts,
-    type                 as demand_type,          -- e.g. D (demand), DF (day-ahead forecast)
-    value                as demand_mwh,
+    respondent as balancing_authority_code,
+    period as period_ts,
+    type as demand_type,          -- e.g. D (demand), DF (day-ahead forecast)
+    value as demand_mwh,
     year,
     month
 from source

@@ -3,10 +3,10 @@ with source as (
 )
 
 select
-    respondent          as balancing_authority_code,
-    period               as period_ts,
-    fueltype             as fuel_type_code,
-    value                as generation_mwh,
+    respondent as balancing_authority_code,
+    period as period_ts,
+    fueltype as fuel_type_code,
+    value as generation_mwh,
     year,
     month
 from source
