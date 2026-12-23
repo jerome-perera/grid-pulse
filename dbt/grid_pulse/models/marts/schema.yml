@@ -28,8 +28,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_balancing_authority')
-              field: balancing_authority_code
+              arguments:
+                to: ref('dim_balancing_authority')
+                field: balancing_authority_code
       - name: period_ts
         tests: [not_null]
 
