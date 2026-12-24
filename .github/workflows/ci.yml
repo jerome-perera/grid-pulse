@@ -20,6 +20,10 @@ jobs:
         run: ruff check ingestion/ spark_jobs/ dags/
       - name: Lint dbt SQL
         run: sqlfluff lint dbt/grid_pulse/models --dialect databricks
+      - name: Install test dependencies
+        run: pip install pytest pandas pyarrow requests databricks-sdk python-dotenv
+      - name: Run pytest
+        run: pytest tests -q
 
   dbt_build:
     runs-on: ubuntu-latest
