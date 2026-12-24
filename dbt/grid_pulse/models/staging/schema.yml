@@ -18,7 +18,12 @@ models:
       - name: period_ts
         tests: [not_null]
       - name: demand_mwh
-        tests: [not_null]
+        tests:
+          - not_null:
+              config:
+                # Only demand rows: other series in this table (e.g. TI) can be
+                # legitimately null at the source.
+                where: "demand_type = 'D'"
 
   - name: stg_fuel_type_hourly
     description: Cleaned hourly generation by fuel type per balancing authority.
