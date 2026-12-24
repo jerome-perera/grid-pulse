@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
     A[EIA-930 API<br/>hourly grid data] -->|daily incremental pull| B[Airflow DAG<br/>grid_pulse_daily]
-    B --> C[Bronze<br/>Parquet in a Databricks volume]
+    B --> C[Bronze<br/>Parquet in a Databricks volume<br/>partitioned by year/month]
     C -->|Databricks Job: PySpark| D[Silver<br/>typed, deduplicated Delta tables]
     D -->|dbt build + test| E[Gold<br/>star schema and marts]
     E --> F[fact_grid_hourly]
