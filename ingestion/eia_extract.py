@@ -91,7 +91,7 @@ def write_bronze(df: pd.DataFrame, dataset_name: str, client: WorkspaceClient) -
         return
 
     df["period"] = pd.to_datetime(df["period"])
-    df["value"] = pd.to_numeric(df["value"], errors="coerce")
+    df["value"] = pd.to_numeric(df["value"], errors="coerce").astype("float64")
     df["year"] = df["period"].dt.year
     df["month"] = df["period"].dt.month
 
