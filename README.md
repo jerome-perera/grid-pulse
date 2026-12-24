@@ -53,6 +53,10 @@ EIA-930 API
   `dim_balancing_authority`, `dim_date`, `dim_fuel_type`) plus business
   marts for regional reserve margin and renewable penetration.
 
+## Design Decisions
+The hourly gap test is limited to recent data, and zero demand is treated as 
+missing. See [the reasoning and trade-offs](docs/architecture.md).
+
 ## Repo layout
 
 ```
