@@ -3,7 +3,7 @@ with demand as (
     select
         balancing_authority_code,
         period_ts,
-        demand_mwh
+        nullif(demand_mwh, 0) as demand_mwh  -- EIA reports 0 for some missing hours
     from {{ ref('stg_region_hourly') }}
     where demand_type = 'D'  -- actual demand, not day-ahead forecast
 ),
