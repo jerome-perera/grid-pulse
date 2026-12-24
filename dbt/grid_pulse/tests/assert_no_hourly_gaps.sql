@@ -32,3 +32,6 @@ left join actual_hours as a
     on e.balancing_authority_code = a.balancing_authority_code
     and e.period_ts = a.period_ts
 where a.period_ts is null
+    -- Only recent hours can still be healed by re-pulling. Older gaps are
+    -- documented source outages (EIA returns no rows for them).
+    and e.period_ts >= date_sub(current_date(), 7)

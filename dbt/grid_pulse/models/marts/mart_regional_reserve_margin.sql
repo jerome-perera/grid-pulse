@@ -9,7 +9,9 @@ select
     avg(reserve_mwh) as avg_reserve_mwh,
     avg(reserve_mwh) / nullif(avg(demand_mwh), 0) as reserve_margin_pct
 from {{ ref('fact_grid_hourly') }}
--- Some balancing authorities (e.g. SEPA, GRID) report generation but no demand,
--- so a reserve margin is undefined for them.
-where demand_mwh is not null
+-- Reserve margin needs both series. Some authorities report only one (e.g.
+-- SEPA has no demand), and the fuel feed can lag the demand feed.
+where
+    demand_mwh is not null
+    and total_generation_mwh is not null
 group by 1, 2
