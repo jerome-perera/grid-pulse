@@ -11,6 +11,7 @@ select
 from {{ ref('fact_grid_hourly') }}
 -- Reserve margin needs both series. Some authorities report only one (e.g.
 -- SEPA has no demand), and the fuel feed can lag the demand feed.
-where demand_mwh is not null
+where
+    demand_mwh is not null
     and total_generation_mwh is not null
 group by 1, 2
