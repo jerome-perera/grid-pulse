@@ -17,7 +17,7 @@ jobs:
       - name: Install lint tools
         run: pip install ruff==0.17.8 sqlfluff==4.6.1
       - name: Lint Python
-        run: ruff check ingestion/ spark_jobs/ dags/
+        run: ruff check ingestion/ spark_jobs/ dags/ tests/
       - name: Lint dbt SQL
         run: sqlfluff lint dbt/grid_pulse/models --dialect databricks
       - name: Install test dependencies

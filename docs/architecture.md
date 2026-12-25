@@ -23,6 +23,11 @@ Databricks Workflows would work, but Airflow keeps orchestration independent
 of the compute platform. It coordinates the API extract, the Databricks job
 and the dbt build in one DAG.
 
+### Local scheduling with a rolling window
+Airflow runs locally to avoid paying for an always-on host. Each daily run
+re-pulls the last five days, which covers short outages and late-arriving
+data. MERGE upserts make the overlap safe.
+
 ### PySpark for Bronze to Silver, dbt for Silver to Gold
 PySpark handles typing and MERGE upserts on the raw files. Once the data is
 tabular, dbt is a better fit for the star schema: SQL-based, testable and
