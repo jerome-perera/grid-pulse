@@ -1,7 +1,7 @@
 """
 Grid Pulse daily pipeline:
 
-  1. Extract yesterday's EIA-930 data -> Bronze (local task, writes to a
+  1. Extract the last five days' EIA-930 data -> Bronze (local task, writes to a
      Databricks Volume path mounted as a normal filesystem path)
   2. Trigger a Databricks Job to run the bronze -> silver PySpark transform
   3. Run `dbt build` (silver -> gold + tests) against the Databricks SQL warehouse
@@ -10,7 +10,7 @@ Each step only proceeds if the previous one succeeds, so a failed dbt test
 blocks the gold layer from being marked "refreshed" for that day.
 """
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from airflow.providers.databricks.operators.databricks import DatabricksRunNowOperator
 from airflow.providers.standard.operators.bash import BashOperator
@@ -42,9 +42,11 @@ with DAG(
         if p.get("start") and p.get("end"):
             extract_main(start=p["start"], end=p["end"])
         else:
-            from datetime import date
-            y = (date.today() - timedelta(days=1)).isoformat()
-            extract_main(start=y, end=y)
+            today = date.today()
+            extract_main(
+                start=(today - timedelta(days=5)).isoformat(),
+                end=(today - timedelta(days=1)).isoformat(),
+            )
 
     extract_bronze = PythonOperator(
         task_id="extract_eia_bronze",
